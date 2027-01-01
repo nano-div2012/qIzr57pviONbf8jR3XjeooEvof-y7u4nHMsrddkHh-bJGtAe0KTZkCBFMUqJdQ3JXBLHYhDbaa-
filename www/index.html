@@ -1,11 +1,393 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WA Number Tracer — Auto</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#0a0a0f;color:#c9d1d9;font:13.5px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:18px}
+  .wrap{max-width:620px;margin:0 auto}
+  h1{font-size:17px;font-weight:600;color:#e6edf3;margin-bottom:4px;letter-spacing:.2px}
+  .sub{color:#6e7681;font-size:11.5px;margin-bottom:16px}
+  .card{background:#11121a;border:1px solid #222533;border-radius:10px;padding:16px;margin-bottom:12px}
+  label{display:block;font-size:11px;color:#7c8594;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+  .row{display:flex;gap:8px}
+  input{flex:1;background:#0a0a0f;border:1px solid #242736;border-radius:7px;padding:11px 13px;color:#e6edf3;font:13.5px/1 ui-monospace,Menlo,monospace;outline:none}
+  input:focus{border-color:#4c8bf5}
+  button{background:#2563eb;border:none;color:#fff;border-radius:7px;padding:11px 18px;font:600 13px/1 inherit;cursor:pointer;letter-spacing:.2px}
+  button:hover{background:#3b82f6}
+  button:disabled{background:#1f2937;color:#4b5563;cursor:not-allowed}
+  .err{color:#f87171;font-size:11.5px;margin-top:8px;min-height:15px}
+  .sect{margin-top:16px}
+  .sect:first-child{margin-top:0}
+  .sect h2{font-size:13px;color:#9ba3b4;font-weight:600;margin-bottom:10px;letter-spacing:.2px}
+  .kv{display:grid;grid-template-columns:145px 1fr;gap:7px 12px;font-size:13px}
+  .kv .k{color:#8b93a7}
+  .kv .v{color:#f0f3f9;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-word}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600;letter-spacing:.4px}
+  .badge.id{background:#1e3a8a33;color:#60a5fa;border:1px solid #1e3a8a88}
+  .badge.my{background:#7c2d1233;color:#fb923c;border:1px solid #7c2d1288}
+  .badge.ok{background:#14532d33;color:#4ade80;border:1px solid #14532d88}
+  .badge.warn{background:#42200633;color:#facc15;border:1px solid #42200688}
+  .hidden{display:none}
+  .status{font-size:11.5px;color:#7c8594;margin-top:8px}
+  .spin{display:inline-block;width:10px;height:10px;border:2px solid #3b82f6;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  a.map{display:inline-block;margin-top:8px;color:#60a5fa;text-decoration:none;font-size:12px;border-bottom:1px dashed #1e3a8a88}
+  a.map:hover{border-bottom-style:solid}
+  .gps-btn{margin-top:8px;background:#1f2937;color:#e6edf3;border:none;border-radius:6px;padding:8px 14px;font:500 12px/1 inherit;cursor:pointer}
+  .gps-btn:hover{background:#374151}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<div class="wrap">
+  <h1>WhatsApp Number Tracer</h1>
+  <div class="sub">Auto-capture · prefix operator + IP geolocation + device fingerprint + browser GPS</div>
+
+  <div class="card">
+    <label>Nombor WhatsApp (ID / MY)</label>
+    <div class="row">
+      <input id="num" type="tel" placeholder="081234567890 / 0123456789 / +62812..." autocomplete="off">
+      <button id="go">Lacak</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="res" class="hidden">
+    <div class="card">
+      <div class="sect">
+        <h2>Nombor &amp; Operator</h2>
+        <div class="kv" id="kvNum"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sect">
+        <h2>IP Geolocation</h2>
+        <div class="kv" id="kvIP"><div class="k">Status</div><div class="v"><span class="spin"></span>Mencari lokasi IP…</div></div>
+        <a class="map hidden" id="mapIP" target="_blank" rel="noopener">Buka di Google Maps →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sect">
+        <h2>Browser GPS</h2>
+        <div class="kv" id="kvGPS"><div class="k">Status</div><div class="v"><span class="spin"></span>Menunggu izin lokasi…</div></div>
+        <button class="gps-btn" id="gpsBtn">Minta GPS</button>
+        <a class="map hidden" id="mapGPS" target="_blank" rel="noopener">Buka di Google Maps →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sect">
+        <h2>Device &amp; Network</h2>
+        <div class="kv" id="kvDev"><div class="k">Status</div><div class="v"><span class="spin"></span>Mengumpul cap jari peranti…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ID_PREFIX = {
+  "0811":"Telkomsel","0812":"Telkomsel","0813":"Telkomsel","0821":"Telkomsel","0822":"Telkomsel","0823":"Telkomsel",
+  "0851":"Telkomsel","0852":"Telkomsel","0853":"Telkomsel",
+  "0814":"Indosat","0815":"Indosat","0816":"Indosat","0855":"Indosat","0856":"Indosat","0857":"Indosat","0858":"Indosat",
+  "0817":"XL Axiata","0818":"XL Axiata","0819":"XL Axiata","0859":"XL Axiata","0877":"XL Axiata","0878":"XL Axiata",
+  "0831":"Axis","0832":"Axis","0833":"Axis","0838":"Axis",
+  "0895":"Tri (3)","0896":"Tri (3)","0897":"Tri (3)","0898":"Tri (3)","0899":"Tri (3)",
+  "0881":"Smartfren","0882":"Smartfren","0883":"Smartfren","0884":"Smartfren","0885":"Smartfren","0886":"Smartfren","0887":"Smartfren","0888":"Smartfren","0889":"Smartfren",
+  "0828":"Smartfren","0829":"Smartfren"
+};
+const ID_REGION = {
+  "0811":"Jakarta / Jabodetabek","0812":"Jakarta / Jabodetabek","0813":"Jakarta / Jabodetabek",
+  "0821":"Jabodetabek / Banten","0822":"Jawa Barat / Jawa Tengah","0823":"Jawa Timur",
+  "0851":"Jabodetabek","0852":"Jawa Barat","0853":"Jawa Tengah / DIY",
+  "0814":"Jabodetabek","0815":"Jabodetabek","0816":"Jabodetabek",
+  "0855":"Jawa Timur","0856":"Jawa Tengah / DIY","0857":"Sumatera / Kalimantan","0858":"Sumatera / Sulawesi",
+  "0817":"Jabodetabek","0818":"Jabodetabek","0819":"Jawa Barat / Banten",
+  "0859":"Sulawesi / Maluku / Papua","0877":"Jawa Barat","0878":"Jawa Tengah / DIY",
+  "0831":"Jabodetabek","0832":"Jawa Timur","0833":"Jawa Tengah","0838":"Sumatera",
+  "0895":"Sumatera / Jawa","0896":"Sumatera","0897":"Sumatera / Kalimantan","0898":"Jawa / Bali","0899":"Jawa / Bali / Nusa Tenggara",
+  "0881":"Jabodetabek","0882":"Jabodetabek","0883":"Jabodetabek","0884":"Jabodetabek",
+  "0885":"Jabodetabek","0886":"Jawa Barat","0887":"Jawa Tengah","0888":"Jawa Timur","0889":"Sumatera",
+  "0828":"Jabodetabek","0829":"Jawa Tengah / DIY"
+};
+const MY_PREFIX = {
+  "010":"Maxis","011":"Maxis / CelcomDigi","012":"Maxis","013":"Maxis","014":"Maxis / CelcomDigi","015":"CelcomDigi / TuneTalk","016":"CelcomDigi","017":"CelcomDigi / Maxis","018":"CelcomDigi / U Mobile","019":"CelcomDigi",
+  "0110":"Maxis","0111":"Maxis","0112":"Maxis","0113":"Maxis","0114":"Maxis","0115":"Maxis","0116":"Maxis","0117":"Maxis","0118":"Maxis","0119":"Maxis",
+  "01120":"U Mobile","01121":"U Mobile","01122":"U Mobile","01123":"U Mobile","01124":"U Mobile","01125":"U Mobile","01126":"U Mobile","01127":"U Mobile","01128":"U Mobile","01129":"U Mobile",
+  "01130":"U Mobile","01131":"U Mobile","01132":"U Mobile","01133":"U Mobile","01134":"U Mobile","01135":"U Mobile",
+  "01140":"CelcomDigi","01141":"CelcomDigi","01142":"CelcomDigi","01143":"CelcomDigi","01144":"CelcomDigi",
+  "01150":"CelcomDigi","01151":"CelcomDigi","01152":"CelcomDigi","01153":"CelcomDigi","01154":"CelcomDigi","01155":"CelcomDigi",
+  "01160":"Maxis","01161":"Maxis","01162":"Maxis","01163":"Maxis","01164":"Maxis","01165":"Maxis",
+  "01170":"CelcomDigi","01171":"CelcomDigi","01172":"CelcomDigi","01173":"CelcomDigi","01174":"CelcomDigi","01175":"CelcomDigi",
+  "018":"U Mobile","0182":"U Mobile","0183":"U Mobile","0184":"U Mobile"
+};
+const MY_REGION = {
+  "0110":"Kuala Lumpur","0111":"Kuala Lumpur","0112":"Selangor","0113":"Selangor","0114":"Selangor",
+  "0115":"Selangor / KL","0116":"Johor","0117":"Johor","0118":"Perak","0119":"Perak",
+  "010":"Johor","012":"Kuala Lumpur","013":"Perak / Penang","014":"Kuala Lumpur","015":"Perlis / Kedah","016":"Johor","017":"Selangor","018":"Selangor","019":"Kelantan"
+};
+const REGION_CENTER = {
+  "Jakarta / Jabodetabek":[-6.2088,106.8456],"Jabodetabek / Banten":[-6.3,106.5],
+  "Jawa Barat / Jawa Tengah":[-7.0,109.5],"Jawa Barat":[-6.9,107.6],"Jawa Tengah / DIY":[-7.5,110.5],
+  "Jawa Tengah":[-7.4,110.2],"Jawa Timur":[-7.5,112.5],"Sumatera":[-0.5,101.5],
+  "Sumatera / Kalimantan":[-1.0,105.0],"Sumatera / Sulawesi":[-1.5,110.0],
+  "Sulawesi / Maluku / Papua":[-2.5,125.0],"Jawa / Bali":[-7.8,113.5],
+  "Jawa / Bali / Nusa Tenggara":[-8.0,116.5],"Jabodetabek":[-6.25,106.9],
+  "Kuala Lumpur":[3.139,101.6869],"Selangor":[3.0738,101.5183],"Selangor / KL":[3.1,101.6],
+  "Johor":[1.4927,103.7414],"Perak":[4.5975,101.0901],"Perak / Penang":[5.0,100.8],
+  "Penang":[5.4141,100.3288],"Perlis / Kedah":[6.2,100.4],"Kelantan":[6.1254,102.2386]
+};
+
+const $ = id => document.getElementById(id);
+const norm = r => {
+  let s = String(r||"").replace(/[\s\-().]/g,"");
+  if(s.startsWith("+")) s = s.slice(1);
+  if(s.startsWith("0060") || s.startsWith("60")) s = "0" + s.replace(/^(0060|60)/,"");
+  return s;
+};
+const detect = n => /^0[5-9]/.test(n) ? "ID" : (/^01/.test(n) ? "MY" : null);
+const lookupID = n => {
+  const p = n.slice(0,4);
+  return ID_PREFIX[p] ? {cc:"+62",operator:ID_PREFIX[p],region:ID_REGION[p]||"Indonesia",prefix:p} : null;
+};
+const lookupMY = n => {
+  for(let l=5;l>=2;l--){
+    const p = n.slice(0,l);
+    if(MY_PREFIX[p]){
+      const reg = MY_REGION[p] || MY_REGION[p.slice(0,3)] || MY_REGION[p.slice(0,2)] || "Malaysia";
+      return {cc:"+60",operator:MY_PREFIX[p],region:reg,prefix:p};
+    }
+  }
+  return null;
+};
+const fmt = n => /^0[5-9]/.test(n) ? "+62"+n.slice(1) : (/^01/.test(n) ? "+60"+n.slice(1) : n);
+const renderKV = (el, rows) => el.innerHTML = rows.map(([k,v]) => `<div class="k">${k}</div><div class="v">${v}</div>`).join("");
+const badge = (c,t) => `<span class="badge ${c}">${t}</span>`;
+
+async function getIP(){
+  try{
+    const r = await fetch("https://ipapi.co/json/");
+    const j = await r.json();
+    return { city:j.city, region:j.region, country:j.country_name, country_code:j.country_code,
+             org:j.org, isp:j.org, asn:j.asn, lat:j.latitude, lon:j.longitude };
+  }catch(_){
+    try{
+      const r = await fetch("https://ipwho.is/");
+      const j = await r.json();
+      return { city:j.city, region:j.region, country:j.country, country_code:j.country_code,
+               org:j.connection?.org, isp:j.connection?.isp, asn:j.connection?.asn,
+               lat:j.latitude, lon:j.longitude };
+    }catch(_){ return null; }
+  }
+}
+
+async function getDevice(){
+  const d = {};
+  d.ua = navigator.userAgent;
+  d.screen = screen.width + "x" + screen.height;
+  d.viewport = innerWidth + "x" + innerHeight;
+  d.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  d.mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  d.touch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+  d.touchPoints = navigator.maxTouchPoints || 0;
+  d.cores = navigator.hardwareConcurrency || null;
+  d.mem = navigator.deviceMemory ? +navigator.deviceMemory : null;
+  if(navigator.userAgentData){
+    const b = navigator.userAgentData.brands || [];
+    d.brand = b.map(x => x.brand).join(", ");
+    d.platform = navigator.userAgentData.platform || "";
+    const full = b.find(x => /chrome|chromium/i.test(x.brand));
+    if(full) d.uaFull = full.version;
+    if(navigator.userAgentData.getHighEntropyValues){
+      try{
+        const h = await navigator.userAgentData.getHighEntropyValues(["platformVersion","fullVersionList","model","uaFullVersion"]);
+        d.platformVersion = h.platformVersion || "";
+        d.uaFull = h.uaFullVersion || (h.fullVersionList && h.fullVersionList.map(x=>x.brand+" "+x.version).join(", ")) || d.uaFull || "";
+        d.model = h.model || "";
+      }catch(_){}
+    }
+  } else {
+    d.brand = navigator.vendor || "";
+    d.platform = navigator.platform || "";
+    d.uaFull = ""; d.model = ""; d.platformVersion = "";
+  }
+  try{
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if(gl){
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      if(dbg){
+        d.gpuVendor = gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || "";
+        d.gpuRenderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "";
+      }
+    }
+  }catch(_){}
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if(conn){
+    d.net = "Online · " + (conn.effectiveType || "—") + " · " + (conn.type || "—");
+    d.downlink = conn.downlink != null ? conn.downlink : null;
+    d.rtt = conn.rtt != null ? conn.rtt : null;
+  } else d.net = "Online";
+  if(navigator.getBattery){
+    try{
+      const b = await navigator.getBattery();
+      d.battery = Math.round(b.level*100) + "% · " + (b.charging ? "Charging" : "Discharging");
+      d.discharge = b.dischargingTime ? Math.round(b.dischargingTime/60) : null;
+    }catch(_){}
+  }
+  return d;
+}
+
+function renderIP(g){
+  if(!g){ renderKV($("kvIP"), [["Status","IP lookup gagal"]]); return; }
+  renderKV($("kvIP"), [
+    ["Address", [g.city, g.region, g.country].filter(Boolean).join(", ") || "—"],
+    ["City", g.city || "—"],
+    ["Region", g.region || "—"],
+    ["Country", (g.country || "—") + (g.country_code ? " (" + g.country_code + ")" : "")],
+    ["ISP", g.isp || g.org || "—"],
+    ["Org", g.org || "—"],
+    ["ASN", g.asn ? (g.asn + (g.org ? " " + g.org : "")) : "—"]
+  ]);
+  if(g.lat != null && g.lon != null){
+    const m = $("mapIP");
+    m.href = "https://www.google.com/maps/search/?api=1&query=" + g.lat + "," + g.lon;
+    m.classList.remove("hidden");
+  }
+}
+
+function renderDev(d){
+  if(!d){ renderKV($("kvDev"), [["Status","Gagal"]]); return; }
+  renderKV($("kvDev"), [
+    ["Device (UA)", d.ua || "—"],
+    ["Screen", d.screen || "—"],
+    ["Viewport", d.viewport || "—"],
+    ["Timezone", d.tz || "—"],
+    ["HP / Model", d.model || (d.brand ? d.brand : "—")],
+    ["Brand", d.brand || "—"],
+    ["Platform UA-CH", d.platform || "—"],
+    ["Versi platform", d.platformVersion || "—"],
+    ["Mobile", d.mobile ? "Ya" : "Tidak"],
+    ["UA full version", d.uaFull || "—"],
+    ["CPU cores", d.cores != null ? String(d.cores) : "—"],
+    ["RAM (deviceMemory)", d.mem != null ? d.mem + " GB" : "—"],
+    ["Touch points", String(d.touchPoints)],
+    ["Touch support", d.touch ? "Ya" : "Tidak"],
+    ["Battery", d.battery || "—"],
+    ["Discharging time", d.discharge != null ? d.discharge + " menit" : "—"],
+    ["GPU vendor", d.gpuVendor || "—"],
+    ["GPU renderer", d.gpuRenderer || "—"],
+    ["Jaringan", d.net || "—"],
+    ["Downlink", d.downlink != null ? d.downlink + " Mbps" : "—"],
+    ["RTT", d.rtt != null ? d.rtt + " ms" : "—"]
+  ]);
+}
+
+function renderGPS(g){
+  if(!g){
+    renderKV($("kvGPS"), [
+      ["GPS permission", badge("warn","Not granted")],
+      ["Status", "Izin lokasi tidak diberikan / belum ada permintaan"]
+    ]);
+    return;
+  }
+  renderKV($("kvGPS"), [
+    ["Address", g.address || "—"],
+    ["City", g.city || "—"],
+    ["Region", g.region || "—"],
+    ["Country", g.country || "—"],
+    ["Coords", g.lat != null ? (g.lat + ", " + g.lon) : "—"],
+    ["Accuracy", g.acc != null ? (Math.round(g.acc) + " m") : "—"],
+    ["GPS permission", badge("ok","Granted")]
+  ]);
+  if(g.lat != null && g.lon != null){
+    const m = $("mapGPS");
+    m.href = "https://www.google.com/maps/search/?api=1&query=" + g.lat + "," + g.lon;
+    m.classList.remove("hidden");
+  }
+}
+
+function getGPS(){
+  return new Promise((resolve) => {
+    if(!navigator.geolocation){ resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const c = pos.coords;
+        let addr="", city="", region="", country="";
+        try{
+          const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+c.latitude+"&lon="+c.longitude+"&zoom=18&addressdetails=1",
+            { headers: { "Accept-Language": "id,ms,en" } });
+          const j = await r.json();
+          if(j && j.address){
+            const a = j.address;
+            addr = j.display_name || "";
+            city = a.city || a.town || a.village || a.municipality || a.suburb || "";
+            region = a.state || a.region || "";
+            country = a.country || "";
+          }
+        }catch(_){}
+        resolve({ lat:c.latitude, lon:c.longitude, acc:c.accuracy, address:addr, city, region, country });
+      },
+      () => resolve(null),
+      { enableHighAccuracy:true, timeout:15000, maximumAge:0 }
+    );
+  });
+}
+
+async function buka(raw){
+  $("err").textContent = "";
+  const n = norm(raw);
+  if(n.length < 8){ $("err").textContent = "Nombor terlalu pendek."; return; }
+  const c = detect(n);
+  if(!c){ $("err").textContent = "Prefix tidak dikenali. Guna 08… (ID) atau 01… (MY)."; return; }
+  const info = c === "ID" ? lookupID(n) : lookupMY(n);
+  if(!info){ $("err").textContent = "Prefix operator tidak dijumpai."; return; }
+
+  const e164 = fmt(n);
+  const ccBadge = badge(c === "ID" ? "id" : "my", c === "ID" ? "INDONESIA +62" : "MALAYSIA +60");
+  const center = REGION_CENTER[info.region] || (c === "ID" ? [-2.5,118.0] : [3.139,101.6869]);
+
+  renderKV($("kvNum"), [
+    ["Nombor", e164],
+    ["Negara", ccBadge],
+    ["Operator", info.operator],
+    ["Wilayah", info.region],
+    ["Prefix", info.prefix],
+    ["Koordinat wilayah", center[0].toFixed(4) + ", " + center[1].toFixed(4)]
+  ]);
+
+  renderKV($("kvIP"), [["Status", '<span class="spin"></span>Mencari lokasi IP…']]);
+  renderKV($("kvGPS"), [["Status", '<span class="spin"></span>Menunggu izin lokasi…']]);
+  renderKV($("kvDev"), [["Status", '<span class="spin"></span>Mengumpul cap jari peranti…']]);
+  $("mapIP").classList.add("hidden");
+  $("mapGPS").classList.add("hidden");
+  $("res").classList.remove("hidden");
+
+  // Jalankan semua serentak — GPS diminta terus
+  const [ip, dev, gps] = await Promise.all([getIP(), getDevice(), getGPS()]);
+  renderIP(ip);
+  renderDev(dev);
+  renderGPS(gps);
+}
+
+$("go").addEventListener("click", async () => {
+  const b = $("go");
+  b.disabled = true; b.textContent = "Mencari…";
+  try { await buka($("num").value); }
+  finally { b.disabled = false; b.textContent = "Lacak"; }
+});
+$("num").addEventListener("keydown", e => { if(e.key === "Enter") $("go").click(); });
+
+// Butang "Minta GPS" — trigger ulang jika izin ditolak tadi atau user mahu refresh
+$("gpsBtn").addEventListener("click", async () => {
+  renderKV($("kvGPS"), [["Status", '<span class="spin"></span>Meminta lokasi GPS…']]);
+  $("mapGPS").classList.add("hidden");
+  const g = await getGPS();
+  renderGPS(g);
+});
+</script>
 </body>
 </html>
